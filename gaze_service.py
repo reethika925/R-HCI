@@ -2,6 +2,7 @@
 """Lightweight local webcam gaze service for the Reading Companion."""
 
 import json
+import os
 import signal
 import subprocess
 import threading
@@ -20,6 +21,7 @@ latest_preview = None
 calibration_samples = []
 model = None
 running = True
+PREVIEW_TOKEN = os.environ.get("PREVIEW_TOKEN", "")
 
 
 def update_state(**values):
@@ -131,6 +133,10 @@ class StatusHandler(BaseHTTPRequestHandler):
             self.send_json(200, snapshot_state())
             return
         if self.path.startswith("/preview.jpg"):
+            # Only the Reading Companion page knows the token; the preview stops once tracking starts.
+            if not PREVIEW_TOKEN or f"token={PREVIEW_TOKEN}" not in self.path:
+                self.send_error(403)
+                return
             with feature_lock:
                 image = latest_preview
             if image is None:
@@ -228,11 +234,15 @@ def capture_loop():
                 update_state(state="ready", status=False, message="Waiting for a webcam frame")
                 time.sleep(0.03)
                 continue
-            preview = cv2.resize(frame, (320, 180))
-            encoded, image = cv2.imencode(".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 75])
-            if encoded:
+            if model is None:
+                preview = cv2.resize(frame, (320, 180))
+                encoded, image = cv2.imencode(".jpg", preview, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                if encoded:
+                    with feature_lock:
+                        latest_preview = image.tobytes()
+            elif latest_preview is not None:
                 with feature_lock:
-                    latest_preview = image.tobytes()
+                    latest_preview = None
             result = face_mesh.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
             if not result.multi_face_landmarks:
                 update_state(status=False, face_detected=False, message="Face not detected")

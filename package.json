@@ -1,10 +1,18 @@
 {
   "name": "gaze-reading-companion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
-    "gaze": ".venv-gaze/bin/python gaze_service.py"
+    "gaze": ".venv-gaze/bin/python gaze_service.py",
+    "test": "node --test test/*.test.mjs",
+    "vendor:webgazer": "bash scripts/vendor-webgazer.sh",
+    "data:webqamgaze": "bash scripts/fetch-webqamgaze.sh",
+    "eval:webqamgaze": "node eval/webqamgaze.mjs",
+    "eval:simulate": "node eval/simulate.mjs --export-session eval/results/sample-session.json",
+    "eval:replay": "node eval/replay-session.mjs",
+    "eval:latency": "node eval/latency.mjs",
+    "eval": "npm run eval:webqamgaze && npm run eval:simulate && node eval/report.mjs"
   }
 }

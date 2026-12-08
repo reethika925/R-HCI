@@ -23,3 +23,10 @@ sessions/
 *.db
 *.npy
 *.npz
+
+# Downloaded datasets and recorded study sessions (gaze coordinates) stay local
+data/
+
+# Course lecture slides and scratch output stay local
+Lecture*.pdf
+output/

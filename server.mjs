@@ -1,4 +1,5 @@
-import { createReadStream, existsSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import { extname, join, normalize } from "node:path";
 import { spawn } from "node:child_process";
@@ -11,12 +12,16 @@ const gazeServiceUrl = "http://127.0.0.1:8765/status";
 const gazePython = join(process.cwd(), ".venv-gaze", "bin", "python");
 const gazeScript = join(process.cwd(), "gaze_service.py");
 let gazeProcess = null;
+// Random per-run token so other web pages open in the browser cannot embed the webcam preview.
+const previewToken = randomBytes(16).toString("hex");
+const sessionsDir = join(process.cwd(), "data", "sessions");
 
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".bin": "application/octet-stream",
 };
 
 function sendJson(response, status, data) {
@@ -24,12 +29,12 @@ function sendJson(response, status, data) {
   response.end(JSON.stringify(data));
 }
 
-function collectBody(request) {
+function collectBody(request, limit = 100_000) {
   return new Promise((resolve, reject) => {
     let body = "";
     request.on("data", (chunk) => {
       body += chunk;
-      if (body.length > 100_000) {
+      if (body.length > limit) {
         reject(new Error("Request body is too large."));
         request.destroy();
       }
@@ -50,6 +55,7 @@ function promptFor(mode, passage) {
 }
 
 async function generateHelp(mode, passage) {
+  const started = performance.now();
   const apiResponse = await fetch(`${OLLAMA_URL}/api/generate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -66,13 +72,16 @@ async function generateHelp(mode, passage) {
   }
 
   const result = await apiResponse.json();
-  return result.response?.trim() || "No response was returned by the local model.";
+  return {
+    text: result.response?.trim() || "No response was returned by the local model.",
+    modelMs: Math.round(performance.now() - started),
+  };
 }
 
 async function gazeStatus() {
   try {
     const result = await fetch(gazeServiceUrl, { signal: AbortSignal.timeout(800) });
-    return { online: result.ok, ...(await result.json()) };
+    return { online: result.ok, ...(await result.json()), preview_token: previewToken };
   } catch {
     return { online: false, state: gazeProcess ? "starting" : "stopped" };
   }
@@ -92,7 +101,7 @@ async function gazeRequest(path, payload = {}) {
 
 function startGazeService() {
   if (gazeProcess && gazeProcess.exitCode === null) return;
-  gazeProcess = spawn(gazePython, [gazeScript], { cwd: process.cwd(), stdio: ["ignore", "pipe", "pipe"] });
+  gazeProcess = spawn(gazePython, [gazeScript], { cwd: process.cwd(), env: { ...process.env, PREVIEW_TOKEN: previewToken }, stdio: ["ignore", "pipe", "pipe"] });
   gazeProcess.stdout.on("data", (chunk) => console.log(`[gaze] ${chunk}`));
   gazeProcess.stderr.on("data", (chunk) => console.error(`[gaze] ${chunk}`));
   gazeProcess.on("exit", (code) => {
@@ -158,10 +167,24 @@ const server = createServer(async (request, response) => {
         sendJson(response, 400, { error: "Provide a passage and a valid assistance mode." });
         return;
       }
-      const text = await generateHelp(mode, passage);
-      sendJson(response, 200, { text, model: MODEL });
+      const { text, modelMs } = await generateHelp(mode, passage);
+      sendJson(response, 200, { text, modelMs, model: MODEL });
     } catch (error) {
       sendJson(response, 502, { error: error.message || "Unable to reach Ollama." });
+    }
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/api/sessions") {
+    try {
+      const payload = JSON.parse(await collectBody(request, 50_000_000));
+      if (!Array.isArray(payload.samples) || !Array.isArray(payload.events)) throw new Error("Not a session recording.");
+      mkdirSync(sessionsDir, { recursive: true });
+      const file = `session-${new Date().toISOString().replace(/[:.]/g, "-")}.json`;
+      writeFileSync(join(sessionsDir, file), JSON.stringify(payload));
+      sendJson(response, 200, { file: `data/sessions/${file}` });
+    } catch (error) {
+      sendJson(response, 400, { error: error.message });
     }
     return;
   }

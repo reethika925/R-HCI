@@ -1,0 +1,362 @@
+{
+  "generatedAt": "2026-11-30T23:18:51.765Z",
+  "filesSeen": 605,
+  "participants": 224,
+  "trials": 1960,
+  "analysisA": [
+    {
+      "regions": 2,
+      "trials": 980,
+      "participants": 196,
+      "coverage": 0.952567093678636,
+      "exact": 0.6379683529115343,
+      "exactCI": [
+        0.6248311404528882,
+        0.6509393557566228
+      ],
+      "chance": 0.505811328163724,
+      "near": 1,
+      "nearCI": [
+        1,
+        1
+      ],
+      "nearChance": 1,
+      "lift": 0.13215702474781033,
+      "liftCI": [
+        0.11867087633552742,
+        0.1452221988226894
+      ],
+      "test": {
+        "n": 196,
+        "meanDiff": 0.132157024747811,
+        "sd": 0.0990139452109961,
+        "t": 18.68624002938808,
+        "df": 195,
+        "p": 2.4849023680703187e-45,
+        "cohenD": 1.3347314306705773
+      }
+    },
+    {
+      "regions": 3,
+      "trials": 980,
+      "participants": 196,
+      "coverage": 0.9512379509143295,
+      "exact": 0.4626900504800541,
+      "exactCI": [
+        0.44907090046458514,
+        0.47629131968716204
+      ],
+      "chance": 0.34227423563686943,
+      "near": 0.89618687623974,
+      "nearCI": [
+        0.8879664320237536,
+        0.9042106579347753
+      ],
+      "nearChance": 0.8109258765755347,
+      "lift": 0.1204158148431847,
+      "liftCI": [
+        0.10728347956763575,
+        0.13387915441332357
+      ],
+      "test": {
+        "n": 196,
+        "meanDiff": 0.12041581484318489,
+        "sd": 0.10198279275702168,
+        "t": 16.530449522216255,
+        "df": 195,
+        "p": 5.9983662263391e-39,
+        "cohenD": 1.1807463944440182
+      }
+    },
+    {
+      "regions": 4,
+      "trials": 967,
+      "participants": 196,
+      "coverage": 0.9513126673128134,
+      "exact": 0.3605894409072925,
+      "exactCI": [
+        0.348059868359829,
+        0.37313842052711543
+      ],
+      "chance": 0.256021561794591,
+      "near": 0.7708358503037179,
+      "nearCI": [
+        0.7577806729935708,
+        0.7839930650893938
+      ],
+      "nearChance": 0.6457217715617348,
+      "lift": 0.10456787911270149,
+      "liftCI": [
+        0.09232044178851216,
+        0.1168805008428663
+      ],
+      "test": {
+        "n": 196,
+        "meanDiff": 0.10456787911270174,
+        "sd": 0.09473648449506793,
+        "t": 15.452867133295822,
+        "df": 195,
+        "p": 1.0659264410181642e-35,
+        "cohenD": 1.1037762238068445
+      }
+    },
+    {
+      "regions": "lines",
+      "trials": 980,
+      "participants": 196,
+      "coverage": 0.9422143488005056,
+      "exact": 0.1698336811861601,
+      "exactCI": [
+        0.16231445633988545,
+        0.17748456973200485
+      ],
+      "chance": 0.11889306000781681,
+      "near": 0.44829466062426754,
+      "nearCI": [
+        0.43376880934321793,
+        0.4627650231691262
+      ],
+      "nearChance": 0.3335848013359935,
+      "lift": 0.05094062117834329,
+      "liftCI": [
+        0.04394873236220849,
+        0.05805409202107777
+      ],
+      "test": {
+        "n": 196,
+        "meanDiff": 0.050940621178343366,
+        "sd": 0.05450695198065451,
+        "t": 13.083995170926517,
+        "df": 195,
+        "p": 1.7214262489992208e-28,
+        "cohenD": 0.9345710836376083
+      }
+    }
+  ],
+  "testB": {
+    "top": {
+      "n": 196,
+      "meanDiff": 0.0761904761904762,
+      "sd": 0.3805641336608848,
+      "t": 2.802856528821389,
+      "df": 195,
+      "p": 0.005576738890218166,
+      "cohenD": 0.20020403777295637
+    },
+    "lift": {
+      "n": 196,
+      "meanDiff": 0.09290975860009017,
+      "sd": 0.4713882555936507,
+      "t": 2.7593742630756846,
+      "df": 195,
+      "p": 0.006342991202472177,
+      "cohenD": 0.1970981616482632
+    }
+  },
+  "progressCorrelation": {
+    "trials": 974,
+    "median": 0.4107269487178832,
+    "positive": 0.8624229979466119
+  },
+  "analysisB": [
+    {
+      "condition": "is",
+      "trials": 958,
+      "participants": 196,
+      "top": 0.4754251700680273,
+      "topCI": [
+        0.4394494047619048,
+        0.510637755102041
+      ],
+      "lift": 1.1360165078782878,
+      "liftCI": [
+        1.090909946499074,
+        1.1791904829636284
+      ]
+    },
+    {
+      "condition": "nr",
+      "trials": 781,
+      "participants": 196,
+      "top": 0.399234693877551,
+      "topCI": [
+        0.3639349489795919,
+        0.43410926870748295
+      ],
+      "lift": 1.0431067492781976,
+      "liftCI": [
+        0.9987398402500999,
+        1.0864427994146248
+      ]
+    }
+  ],
+  "analysisC": [
+    {
+      "rule": "pace ≥ 1× (+dwell, pause)",
+      "is": {
+        "offers": 391,
+        "hits": 171,
+        "falseOffers": 220,
+        "targets": 980,
+        "found": 171,
+        "minutes": 393.5912499999999,
+        "precision": 0.4373401534526854,
+        "recall": 0.17448979591836736,
+        "f1": 0.24945295404814008,
+        "falsePerMinute": 0.5589555153982718,
+        "latencyMedianMs": 21636,
+        "latencyP90Ms": 46811
+      },
+      "nrOffersPerMinute": 1.4881001093930737,
+      "nrAnswerBandPrecision": 0.3695652173913043
+    },
+    {
+      "rule": "pace ≥ 1.3× (+dwell, pause)",
+      "is": {
+        "offers": 249,
+        "hits": 110,
+        "falseOffers": 139,
+        "targets": 980,
+        "found": 110,
+        "minutes": 393.5912499999999,
+        "precision": 0.44176706827309237,
+        "recall": 0.11224489795918367,
+        "f1": 0.17900732302685113,
+        "falsePerMinute": 0.35315825745618085,
+        "latencyMedianMs": 24596,
+        "latencyP90Ms": 52714.5
+      },
+      "nrOffersPerMinute": 0.8826929220312952,
+      "nrAnswerBandPrecision": 0.38481675392670156
+    },
+    {
+      "rule": "pace ≥ 1.6× (+dwell, pause)",
+      "is": {
+        "offers": 166,
+        "hits": 76,
+        "falseOffers": 90,
+        "targets": 980,
+        "found": 76,
+        "minutes": 393.5912499999999,
+        "precision": 0.4578313253012048,
+        "recall": 0.07755102040816327,
+        "f1": 0.13263525305410123,
+        "falsePerMinute": 0.22866361993565668,
+        "latencyMedianMs": 24314,
+        "latencyP90Ms": 45748.5
+      },
+      "nrOffersPerMinute": 0.5037357513162889,
+      "nrAnswerBandPrecision": 0.3394495412844037
+    },
+    {
+      "rule": "pace ≥ 2× (+dwell, pause)",
+      "is": {
+        "offers": 107,
+        "hits": 42,
+        "falseOffers": 65,
+        "targets": 980,
+        "found": 42,
+        "minutes": 393.5912499999999,
+        "precision": 0.3925233644859813,
+        "recall": 0.04285714285714286,
+        "f1": 0.07727690892364306,
+        "falsePerMinute": 0.16514594773130759,
+        "latencyMedianMs": 26781.5,
+        "latencyP90Ms": 51789.4
+      },
+      "nrOffersPerMinute": 0.2680428768471996,
+      "nrAnswerBandPrecision": 0.33620689655172414
+    },
+    {
+      "rule": "pace ≥ 2.5× (+dwell, pause)",
+      "is": {
+        "offers": 72,
+        "hits": 25,
+        "falseOffers": 47,
+        "targets": 980,
+        "found": 25,
+        "minutes": 393.5912499999999,
+        "precision": 0.3472222222222222,
+        "recall": 0.025510204081632654,
+        "f1": 0.047528517110266164,
+        "falsePerMinute": 0.11941322374417626,
+        "latencyMedianMs": 36385,
+        "latencyP90Ms": 66686.6
+      },
+      "nrOffersPerMinute": 0.12940000951244118,
+      "nrAnswerBandPrecision": 0.4642857142857143
+    },
+    {
+      "rule": "dwell-only ≥ 3s",
+      "is": {
+        "offers": 1181,
+        "hits": 495,
+        "falseOffers": 686,
+        "targets": 980,
+        "found": 495,
+        "minutes": 393.5912499999999,
+        "precision": 0.4191363251481795,
+        "recall": 0.5051020408163265,
+        "f1": 0.4581212401665895,
+        "falsePerMinute": 1.7429249252873387,
+        "latencyMedianMs": 9725,
+        "latencyP90Ms": 26244.600000000002
+      },
+      "nrOffersPerMinute": 3.193407377610602,
+      "nrAnswerBandPrecision": 0.37264833574529665
+    },
+    {
+      "rule": "dwell-only ≥ 5s",
+      "is": {
+        "offers": 897,
+        "hits": 388,
+        "falseOffers": 509,
+        "targets": 980,
+        "found": 388,
+        "minutes": 393.5912499999999,
+        "precision": 0.43255295429208473,
+        "recall": 0.39591836734693875,
+        "f1": 0.4134256792754395,
+        "falsePerMinute": 1.293219806080547,
+        "latencyMedianMs": 13589.5,
+        "latencyP90Ms": 30679.600000000002
+      },
+      "nrOffersPerMinute": 2.6850501973831546,
+      "nrAnswerBandPrecision": 0.3838209982788296
+    },
+    {
+      "rule": "dwell-only ≥ 8s",
+      "is": {
+        "offers": 582,
+        "hits": 257,
+        "falseOffers": 325,
+        "targets": 980,
+        "found": 257,
+        "minutes": 393.5912499999999,
+        "precision": 0.4415807560137457,
+        "recall": 0.26224489795918365,
+        "f1": 0.3290653008962868,
+        "falsePerMinute": 0.825729738656538,
+        "latencyMedianMs": 18697,
+        "latencyP90Ms": 37413.200000000004
+      },
+      "nrOffersPerMinute": 1.9294465704087211,
+      "nrAnswerBandPrecision": 0.38682634730538923
+    }
+  ],
+  "engineDefaults": {
+    "smoothingMs": 600,
+    "marginPx": 48,
+    "switchSamples": 3,
+    "gapMs": 800,
+    "maxStepMs": 250,
+    "minVisitMs": 1500,
+    "minDwellMs": 3000,
+    "pauseMs": 1500,
+    "paceRatio": 1.6,
+    "priorMsPerWord": 260,
+    "priorWeight": 2,
+    "cooldownMs": 6000,
+    "redismissFactor": 2
+  }
+}

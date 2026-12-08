@@ -4,7 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Reading Companion</title>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
@@ -14,24 +13,35 @@
       <div class="status-group">
         <span class="status" id="model-status" aria-live="polite">Checking local model</span>
         <button class="icon-button" id="recalibrate-button" type="button" title="Calibrate webcam attention">◎</button>
-        <button class="icon-button" id="toggle-camera-button" type="button" title="Toggle webcam attention tracking">◉</button>
+        <button class="icon-button" id="toggle-camera-button" type="button" title="Pause or resume webcam attention tracking">◉</button>
       </div>
     </header>
 
     <main class="app-shell">
       <section class="reader-pane" aria-label="Reader">
         <div class="reading-meta">
-          <span>Course reading</span>
-          <span id="reading-progress">Region 1 of 4</span>
+          <span id="text-source">Sample reading</span>
+          <span id="reading-progress">No region selected</span>
         </div>
-        <article id="reader" class="reader" aria-live="polite">
-          <h1>The Value of Deliberate Attention</h1>
-          <p class="lead">Attention is not simply the absence of distraction. It is the active process of selecting information that deserves effort while allowing other signals to recede.</p>
-          <p class="reading-region" data-region="1">In complex environments, people continuously decide what to notice, postpone, or ignore. This selection is shaped by goals, prior knowledge, and the effort required to interpret what is present. A well-designed interface can reduce unnecessary effort by making important information easier to find and understand.</p>
-          <p class="reading-region" data-region="2">However, assistance can become another source of interruption when it appears too early or demands a response. Helpful systems should preserve the reader's momentum and make support available without assuming that a pause always means confusion. An uncertain signal should lead to an optional invitation, not an automatic correction.</p>
-          <p class="reading-region" data-region="3">A reader may spend longer with a paragraph because it contains unfamiliar language, presents an important claim, or simply rewards careful reflection. These different reasons look similar to a coarse webcam tracker. For this reason, attention-aware tools should explain their suggestions gently and keep the reader in control of whether to engage.</p>
-          <p class="reading-region" data-region="4">When technology is designed around uncertainty, it can still be useful. A small prompt at an appropriate moment can lower the effort of asking for help while respecting the reader's privacy, agency, and pace.</p>
+        <article id="reader" class="reader">
+          <h1 id="reader-title">Reading With a Webcam</h1>
+          <div id="reader-body">
+            <p class="reading-region">In complex environments, people continuously decide what to notice, postpone, or ignore. This selection is shaped by goals, prior knowledge, and the effort required to interpret what is present. A well-designed interface can reduce unnecessary effort by making important information easier to find and understand.</p>
+            <p class="reading-region">However, assistance can become another source of interruption when it appears too early or demands a response. Helpful systems should preserve the reader's momentum and make support available without assuming that a pause always means confusion. An uncertain signal should lead to an optional invitation, not an automatic correction.</p>
+            <p class="reading-region">Appearance-based gaze estimation infers the point of regard directly from images of the eye region, typically by regressing from normalized pupil and iris features to screen coordinates. Because consumer webcams provide low-resolution, poorly illuminated frames and the head is unconstrained, the mapping is non-stationary: small postural shifts after calibration introduce systematic offsets that compound with per-frame jitter.</p>
+            <p class="reading-region">Consequently, webcam trackers report angular errors several times larger than infrared systems, often corresponding to 100 to 200 pixels on a laptop display. This precludes reliable word-level fixation attribution, yet aggregation over larger areas of interest, such as paragraphs or horizontal bands of lines, can remain informative because errors partially cancel over many samples.</p>
+            <p class="reading-region">A reader may spend longer with a paragraph because it contains unfamiliar language, presents an important claim, or simply rewards careful reflection. These different reasons look similar to a coarse webcam tracker. For this reason, attention-aware tools should explain their suggestions gently and keep the reader in control of whether to engage.</p>
+            <p class="reading-region">Reading time is also confounded by individual differences in fluency, so absolute dwell thresholds misclassify fast and slow readers alike. Normalizing dwell by the number of words in a region and by each reader's own running pace converts raw duration into a relative measure of effort that is more comparable across people and passages.</p>
+            <p class="reading-region">When technology is designed around uncertainty, it can still be useful. A small prompt at an appropriate moment can lower the effort of asking for help while respecting the reader's privacy, agency, and pace.</p>
+          </div>
         </article>
+        <div id="help-offer" class="help-offer" role="dialog" aria-label="Reading help offer" hidden>
+          <span>Want help with this paragraph?</span>
+          <button type="button" data-offer-mode="simplify">Simplify</button>
+          <button type="button" data-offer-mode="explain">Explain</button>
+          <button type="button" data-offer-mode="define">Define</button>
+          <button type="button" class="offer-dismiss" id="offer-dismiss" title="Dismiss">×</button>
+        </div>
       </section>
 
       <aside class="assistant-pane" aria-label="Reading assistance">
@@ -45,7 +55,11 @@
             <span class="tracking-dot" id="tracking-dot"></span>
             <span id="tracking-label">Camera not started</span>
           </div>
-          <button class="text-button" id="dismiss-suggestion" type="button" hidden>Dismiss</button>
+          <dl class="signal-readout" id="signal-readout" hidden>
+            <div><dt>Time here</dt><dd id="sig-dwell">–</dd></div>
+            <div><dt>vs. your pace</dt><dd id="sig-pace">–</dd></div>
+            <div><dt>No scroll</dt><dd id="sig-pause">–</dd></div>
+          </dl>
         </section>
 
         <section class="help-panel">
@@ -62,11 +76,34 @@
           <div class="response" id="response" aria-live="polite">
             <p>Choose an assistance option after selecting a reading region.</p>
           </div>
+          <span class="latency" id="latency"></span>
         </section>
+
+        <details class="side-card">
+          <summary>Use your own text</summary>
+          <label class="field-label" for="text-title">Title</label>
+          <input id="text-title" type="text" placeholder="Untitled reading" />
+          <label class="field-label" for="text-input">Text (blank lines separate paragraphs)</label>
+          <textarea id="text-input" rows="7" placeholder="Paste an article, paper section, or chapter..."></textarea>
+          <div class="row">
+            <button class="text-button" id="load-text" type="button">Load text</button>
+            <button class="text-button" id="reset-text" type="button">Restore sample</button>
+          </div>
+        </details>
+
+        <details class="side-card">
+          <summary>Study session</summary>
+          <label class="check"><input type="checkbox" id="record-toggle" /> Record gaze coordinates for evaluation</label>
+          <p class="fine">Records gaze points, paragraph positions, scrolls, offers and responses, never video. Saved to <code>data/sessions/</code> on this computer when you export.</p>
+          <p class="fine" id="session-stats">Not recording.</p>
+          <div class="row">
+            <button class="text-button" id="export-session" type="button" disabled>Save session</button>
+          </div>
+        </details>
 
         <section class="privacy-note">
           <span class="eyebrow">Local by default</span>
-          <p>Webcam frames stay on this computer. Assistance requests go to Ollama on this computer.</p>
+          <p>Webcam frames are processed on this computer and never stored. Only the paragraph you ask about is sent, and only to Ollama on this computer.</p>
         </section>
       </aside>
     </main>
@@ -79,18 +116,26 @@
         </div>
         <button class="icon-button" id="close-calibration" type="button" title="Close calibration">×</button>
       </div>
-      <p id="calibration-instructions">Allow browser camera access, then look at each green dot and click it to capture a calibration sample.</p>
+      <p id="calibration-instructions">Choose a tracker and start the camera. Then look at each green dot and click it while still looking at it.</p>
       <img id="camera-preview" class="camera-preview" alt="Local webcam preview" hidden />
       <div id="calibration-stage" class="calibration-stage" aria-label="Calibration targets">
         <div id="calibration-gaze-cursor" aria-hidden="true"></div>
       </div>
       <div class="calibration-footer">
-        <span id="calibration-progress">25 targets</span>
+        <span id="calibration-progress">Manual paragraph selection works without a camera.</span>
+        <label class="tracker-select">Tracker
+          <select id="tracker-choice">
+            <option value="webgazer">WebGazer (in browser)</option>
+            <option value="mediapipe">MediaPipe (local Python service, macOS)</option>
+            <option value="mouse">Mouse as gaze (demo, no camera)</option>
+          </select>
+        </label>
         <button class="text-button" id="finish-calibration" type="button" hidden disabled>Finish calibration</button>
         <button class="text-button" id="start-calibration" type="button">Start camera</button>
       </div>
     </dialog>
 
+    <script src="/vendor/webgazer.js"></script>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

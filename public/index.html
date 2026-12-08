@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reading Companion</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="gaze-cursor" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#reader">Reading Companion</a>
+      <div class="status-group">
+        <span class="status" id="model-status" aria-live="polite">Checking local model</span>
+        <button class="icon-button" id="recalibrate-button" type="button" title="Calibrate webcam attention">◎</button>
+        <button class="icon-button" id="toggle-camera-button" type="button" title="Toggle webcam attention tracking">◉</button>
+      </div>
+    </header>
+
+    <main class="app-shell">
+      <section class="reader-pane" aria-label="Reader">
+        <div class="reading-meta">
+          <span>Course reading</span>
+          <span id="reading-progress">Region 1 of 4</span>
+        </div>
+        <article id="reader" class="reader" aria-live="polite">
+          <h1>The Value of Deliberate Attention</h1>
+          <p class="lead">Attention is not simply the absence of distraction. It is the active process of selecting information that deserves effort while allowing other signals to recede.</p>
+          <p class="reading-region" data-region="1">In complex environments, people continuously decide what to notice, postpone, or ignore. This selection is shaped by goals, prior knowledge, and the effort required to interpret what is present. A well-designed interface can reduce unnecessary effort by making important information easier to find and understand.</p>
+          <p class="reading-region" data-region="2">However, assistance can become another source of interruption when it appears too early or demands a response. Helpful systems should preserve the reader's momentum and make support available without assuming that a pause always means confusion. An uncertain signal should lead to an optional invitation, not an automatic correction.</p>
+          <p class="reading-region" data-region="3">A reader may spend longer with a paragraph because it contains unfamiliar language, presents an important claim, or simply rewards careful reflection. These different reasons look similar to a coarse webcam tracker. For this reason, attention-aware tools should explain their suggestions gently and keep the reader in control of whether to engage.</p>
+          <p class="reading-region" data-region="4">When technology is designed around uncertainty, it can still be useful. A small prompt at an appropriate moment can lower the effort of asking for help while respecting the reader's privacy, agency, and pace.</p>
+        </article>
+      </section>
+
+      <aside class="assistant-pane" aria-label="Reading assistance">
+        <section class="attention-card" id="attention-card">
+          <div class="attention-heading">
+            <span class="eyebrow">Attention signal</span>
+            <span class="signal-chip" id="signal-chip">Idle</span>
+          </div>
+          <p id="attention-copy">Select a paragraph or begin calibration to enable contextual help.</p>
+          <div class="tracking-meter" aria-label="Webcam tracking state">
+            <span class="tracking-dot" id="tracking-dot"></span>
+            <span id="tracking-label">Camera not started</span>
+          </div>
+          <button class="text-button" id="dismiss-suggestion" type="button" hidden>Dismiss</button>
+        </section>
+
+        <section class="help-panel">
+          <div class="panel-heading">
+            <h2>Help with this region</h2>
+            <span id="region-label">No region selected</span>
+          </div>
+          <div class="help-actions" role="group" aria-label="Assistance options">
+            <button class="help-button" data-mode="simplify" type="button">Simplify</button>
+            <button class="help-button" data-mode="explain" type="button">Explain</button>
+            <button class="help-button" data-mode="define" type="button">Define</button>
+            <button class="help-button" id="read-aloud-button" type="button">Read aloud</button>
+          </div>
+          <div class="response" id="response" aria-live="polite">
+            <p>Choose an assistance option after selecting a reading region.</p>
+          </div>
+        </section>
+
+        <section class="privacy-note">
+          <span class="eyebrow">Local by default</span>
+          <p>Webcam frames stay on this computer. Assistance requests go to Ollama on this computer.</p>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="calibration-dialog" class="calibration-dialog">
+      <div class="calibration-header">
+        <div>
+          <span class="eyebrow">Webcam calibration</span>
+          <h2 id="calibration-title">Set up attention tracking</h2>
+        </div>
+        <button class="icon-button" id="close-calibration" type="button" title="Close calibration">×</button>
+      </div>
+      <p id="calibration-instructions">Allow browser camera access, then look at each green dot and click it to capture a calibration sample.</p>
+      <img id="camera-preview" class="camera-preview" alt="Local webcam preview" hidden />
+      <div id="calibration-stage" class="calibration-stage" aria-label="Calibration targets">
+        <div id="calibration-gaze-cursor" aria-hidden="true"></div>
+      </div>
+      <div class="calibration-footer">
+        <span id="calibration-progress">25 targets</span>
+        <button class="text-button" id="finish-calibration" type="button" hidden disabled>Finish calibration</button>
+        <button class="text-button" id="start-calibration" type="button">Start camera</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

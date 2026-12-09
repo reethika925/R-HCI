@@ -343,7 +343,7 @@ async function requestHelp(mode, source) {
     hideOffer();
   }
   document.querySelectorAll(".help-button").forEach((button) => (button.disabled = true));
-  response.innerHTML = "<p>Thinking locally...</p>";
+  response.innerHTML = "<p>Generating assistance...</p>";
   $("#latency").textContent = "";
   const started = performance.now();
   try {
@@ -375,7 +375,8 @@ async function checkModel() {
   try {
     const model = await api("/api/status");
     const ready = model.online && model.available;
-    status.textContent = ready ? `${model.model} ready` : model.online ? `${model.model} not pulled` : "Ollama unavailable";
+    status.textContent = ready ? `${model.model} configured` : model.provider === "groq" ? "Groq key missing" : model.provider === "openai" ? "OpenAI key missing" : model.online ? `${model.model} not pulled` : "Ollama unavailable";
+    $("#provider-privacy").textContent = model.provider === "groq" ? "Webcam frames stay on this computer. When you request assistance, the selected paragraph is sent to Groq." : model.provider === "openai" ? "Webcam frames stay on this computer. When you request assistance, the selected paragraph is sent to OpenAI." : "Webcam frames stay on this computer. Requested paragraphs are sent to Ollama on this computer.";
     status.classList.toggle("offline", !ready);
   } catch {
     status.textContent = "Ollama unavailable";

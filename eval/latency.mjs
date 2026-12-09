@@ -8,13 +8,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { args, fixed, median, quantile, table, writeJSON, writeText } from "./lib.mjs";
 
-const options = args({ url: "http://localhost:3000", repeats: 3, out: "eval/results" });
+const options = args({ url: "http://127.0.0.1:3000", repeats: 3, out: "eval/results" });
 const html = readFileSync("public/index.html", "utf8");
 const passages = [...html.matchAll(/<p class="reading-region">([\s\S]*?)<\/p>/g)].map((match) => match[1].replace(/&#39;/g, "'").trim());
 
 const status = await fetch(`${options.url}/api/status`).then((r) => r.json()).catch(() => null);
 if (!status?.online || !status.available) {
-  console.error(`The app server at ${options.url} cannot reach a ready Ollama model. Start Ollama and npm start first.`);
+  console.error(`The app server at ${options.url} has no configured model. Check the server and provider configuration.`);
   process.exit(1);
 }
 
@@ -40,7 +40,7 @@ const rows = ["simplify", "explain", "define"].map((mode) => {
 });
 const md = `## Assistance latency
 
-Model: ${status.model} via local Ollama. ${passages.length} sample paragraphs × ${options.repeats} repeats per mode, after one warm-up request. Round trip measured from the client.
+Model: ${status.model} via ${status.provider || "unknown provider"}. ${passages.length} sample paragraphs × ${options.repeats} repeats per mode, after one warm-up request. Round trip measured from the client.
 
 ${table(["Mode", "Requests", "Median", "p90", "Max", "Median reply length (chars)"], rows)}
 `;

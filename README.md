@@ -1,8 +1,26 @@
 # Reading Companion
 
-A browser reading companion that estimates coarse, paragraph-level attention from a standard laptop webcam (WebGazer.js) and offers optional, dismissible LLM help (simplify, explain, define) when a paragraph seems to slow the reader down. Video is processed in the browser and never stored; only the paragraph the reader asks about is sent, and only to a local Ollama model.
+A browser reading companion that estimates coarse, paragraph-level attention from a standard laptop webcam (WebGazer.js) and offers optional, dismissible LLM help (simplify, explain, define) when a paragraph seems to slow the reader down. Webcam video is processed locally and never stored. Requested passages are sent to local Ollama by default, or to a configured cloud provider.
 
 ## Run
+
+For Groq's free tier, create an API key in the Groq console, then set it locally:
+
+```bash
+export GROQ_API_KEY="your-api-key"
+LLM_PROVIDER=groq npm start
+```
+
+The default Groq model is `openai/gpt-oss-20b`; set `GROQ_MODEL` to change it. Keep your account on the free tier and check its limits before your demo. Requested paragraphs are sent to Groq; do not use sensitive text. Webcam frames stay local. An API key being configured does not verify service access. Use `npm run eval:latency` to measure performance.
+
+To use OpenAI instead of Ollama, set the API key in your terminal (do not commit it), then start the server:
+
+```bash
+export OPENAI_API_KEY="your-api-key"
+LLM_PROVIDER=openai npm start
+```
+
+The default API model is `gpt-4o-mini`; override it with `OPENAI_MODEL`. The server sends the selected paragraph to OpenAI when assistance is requested, so avoid sensitive text. API use may incur charges. A configured key does not guarantee access or lower latency: compare measured timings with `npm run eval:latency`. Ollama remains the default if `LLM_PROVIDER` is unset.
 
 ```bash
 ollama pull qwen2.5:7b     # once
@@ -61,7 +79,7 @@ See `eval/results/REPORT.md` for the full tables with confidence intervals.
 - **Dwell tracks purposeful attention.** When readers know the question in advance, the band containing the answer gets the most dwell in 48% of trials (chance 33%; 40% when the question comes afterwards), and that band's dwell lift rises from 1.04× to 1.14×.
 - **The trigger favours the right region on real data, but only modestly.** On information-seeking trials, offers land on the answer band 44–46% of the time (chance 33%). Recall is low at the default thresholds, because these short, fast trials rarely run past the reader's own pace.
 - **In simulation, normalising for pace is what keeps false triggers down.** At WebQAmGaze-level error (~96 px), the full rule reaches 86% precision and 95% recall with 0.07 false offers per minute. Dwell alone falls to 33% precision and 0.97 false offers per minute. Accuracy degrades steadily as error grows: at 2× error (~190 px), region accuracy is 73% and F1 is 0.78.
-- **Latency.** The trigger fires about 34 s into a difficult paragraph, a cost of requiring the reader to be slower than their own pace. LLM replies from local qwen2.5:7b take 2.4–4.2 s median, depending on the mode.
+- **Latency.** The trigger fires about 34 s into a difficult paragraph in simulation. Earlier local Ollama medians were 2.51 s (simplify), 2.44 s (explain), and 4.18 s (define). A separate preliminary Groq run measured 0.54 s, 0.54 s, and 0.53 s respectively, across seven passages per mode; two of seven Groq define requests failed and are excluded from its median. These are separate small runs, not a controlled comparison.
 
 ### Limitations
 
@@ -74,7 +92,7 @@ See `eval/results/REPORT.md` for the full tables with confidence intervals.
 - Webcam frames are processed in the browser (WebGazer) or by the local Python service (MediaPipe). Neither stores them.
 - WebGazer runs with `saveDataAcrossSessions(false)`, so nothing goes to localStorage or IndexedDB.
 - The MediaPipe calibration preview needs a random per-run token and stops once calibration finishes.
-- Assistance requests contain only the selected paragraph and go only to `http://127.0.0.1:11434`.
+- Assistance requests contain the selected paragraph and go to local Ollama by default, or to Groq or OpenAI when explicitly configured.
 
 ## Licences
 

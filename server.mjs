@@ -6,7 +6,8 @@ import { spawn } from "node:child_process";
 
 const PORT = Number(process.env.PORT || 3000);
 const OLLAMA_URL = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
-const MODEL = process.env.OLLAMA_MODEL || "qwen2.5:7b";
+const PROVIDER = process.env.LLM_PROVIDER || "ollama";
+const MODEL = PROVIDER === "groq" ? (process.env.GROQ_MODEL || "openai/gpt-oss-20b") : PROVIDER === "openai" ? (process.env.OPENAI_MODEL || "gpt-4o-mini") : (process.env.OLLAMA_MODEL || "qwen2.5:7b");
 const publicDir = join(process.cwd(), "public");
 const gazeServiceUrl = "http://127.0.0.1:8765/status";
 const gazePython = join(process.cwd(), ".venv-gaze", "bin", "python");
@@ -56,6 +57,35 @@ function promptFor(mode, passage) {
 
 async function generateHelp(mode, passage) {
   const started = performance.now();
+  if (PROVIDER === "groq") {
+    if (!process.env.GROQ_API_KEY) throw new Error("GROQ_API_KEY is not set on the server.");
+    const result = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      body: JSON.stringify({ model: MODEL, messages: [{ role: "user", content: promptFor(mode, passage) }], max_completion_tokens: 512 }),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!result.ok) throw new Error(`Groq API returned ${result.status}. Check your key, model access, and free-tier limits.`);
+    const data = await result.json();
+    const text = data.choices?.[0]?.message?.content?.trim();
+    if (!text) throw new Error("Groq returned no text response.");
+    return { text, modelMs: Math.round(performance.now() - started) };
+  }
+  if (PROVIDER === "openai") {
+    if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is not set on the server.");
+    const apiResponse = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      body: JSON.stringify({ model: MODEL, input: promptFor(mode, passage), max_output_tokens: 220, store: false }),
+      signal: AbortSignal.timeout(60000),
+    });
+    if (!apiResponse.ok) throw new Error(`OpenAI API returned ${apiResponse.status}. Check your key, model access, and billing.`);
+    const result = await apiResponse.json();
+    const text = (result.output || []).flatMap(item => item.content || []).filter(item => item.type === "output_text").map(item => item.text).join("\n").trim();
+    if (!text) throw new Error("OpenAI returned no text response.");
+    return { text, modelMs: Math.round(performance.now() - started) };
+  }
+  if (PROVIDER !== "ollama") throw new Error("Unsupported LLM_PROVIDER. Use ollama, groq, or openai.");
   const apiResponse = await fetch(`${OLLAMA_URL}/api/generate`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -118,13 +148,21 @@ const server = createServer(async (request, response) => {
   const url = new URL(request.url, `http://${request.headers.host}`);
 
   if (request.method === "GET" && url.pathname === "/api/status") {
+    if (PROVIDER === "groq") {
+      sendJson(response, 200, { provider: PROVIDER, online: Boolean(process.env.GROQ_API_KEY), available: Boolean(process.env.GROQ_API_KEY), model: MODEL });
+      return;
+    }
+    if (PROVIDER === "openai") {
+      sendJson(response, 200, { provider: PROVIDER, online: Boolean(process.env.OPENAI_API_KEY), available: Boolean(process.env.OPENAI_API_KEY), model: MODEL });
+      return;
+    }
     try {
       const ollamaResponse = await fetch(`${OLLAMA_URL}/api/tags`);
       const data = await ollamaResponse.json();
       const models = data.models?.map((item) => item.name) || [];
-      sendJson(response, 200, { online: ollamaResponse.ok, model: MODEL, available: models.includes(MODEL) });
+      sendJson(response, 200, { provider: PROVIDER, online: ollamaResponse.ok, model: MODEL, available: models.includes(MODEL) });
     } catch {
-      sendJson(response, 200, { online: false, model: MODEL, available: false });
+      sendJson(response, 200, { provider: PROVIDER, online: false, model: MODEL, available: false });
     }
     return;
   }
@@ -204,9 +242,9 @@ const server = createServer(async (request, response) => {
   createReadStream(filePath).pipe(response);
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "127.0.0.1", () => {
   console.log(`Reading Companion running at http://localhost:${PORT}`);
-  console.log(`Local model: ${MODEL}`);
+  console.log(`Model provider: ${PROVIDER}, model: ${MODEL}`);
 });
 
 process.on("SIGINT", () => {
